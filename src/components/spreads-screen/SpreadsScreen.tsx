@@ -3,6 +3,7 @@ import { EditTextToolbar } from '../edit-text-toolbar';
 import { CARDS, SPREADS } from './book';
 import { Header } from './Header';
 import { Heading } from './Heading';
+import { image } from './image';
 import { ReplaceDialog } from './ReplaceDialog';
 import { Sidebar } from './Sidebar';
 import { SpreadCanvas } from './SpreadCanvas';
@@ -83,7 +84,7 @@ export function SpreadsScreen() {
 
         <footer>
           <span className="back">
-            <img src="/images/back.svg" alt="" />
+            <img src={image('back.svg')} alt="" />
             Back to chapters
           </span>
           <button
@@ -93,7 +94,7 @@ export function SpreadsScreen() {
             onClick={() => openCard(card + 1)}
           >
             Next Spread
-            <img src="/images/next.svg" alt="" />
+            <img src={image('next.svg')} alt="" />
           </button>
         </footer>
 

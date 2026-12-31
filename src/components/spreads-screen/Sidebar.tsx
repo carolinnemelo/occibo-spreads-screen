@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { CARDS, SPREADS } from './book';
+import { image } from './image';
 import { Thumbnail } from './Thumbnail';
 
 interface SidebarProps {
@@ -29,7 +30,7 @@ export function Sidebar({ current, review, onOpen, onClose }: SidebarProps) {
       <h2>
         Milo and the Bear
         <button type="button" className="toggle-panel" aria-label="Hide spreads" onClick={onClose}>
-          <img src="/images/collapse.svg" alt="" />
+          <img src={image('collapse.svg')} alt="" />
         </button>
       </h2>
       <p className="summary">
@@ -37,7 +38,7 @@ export function Sidebar({ current, review, onOpen, onClose }: SidebarProps) {
         {done} of {CARDS.length} done
         {review.length > 0 && (
           <strong>
-            <img src="/images/alert.svg" alt="" />
+            <img src={image('alert.svg')} alt="" />
             {review.length} {review.length === 1 ? 'needs' : 'need'} review
           </strong>
         )}
@@ -58,7 +59,7 @@ export function Sidebar({ current, review, onOpen, onClose }: SidebarProps) {
                 {review.includes(index) && <em className="tag">Review needed</em>}
                 {kind === 'locked' && (
                   <em className="tag grey">
-                    <img src="/images/lock-small.svg" alt="" />
+                    <img src={image('lock-small.svg')} alt="" />
                     Locked
                   </em>
                 )}

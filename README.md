@@ -2,6 +2,8 @@
 
 Working prototype of the spreads screen of a children's book editor, built from a Figma design with React, TypeScript and Vite. No UI library.
 
+Try it: https://carolinnemelo.github.io/occibo-spreads-screen/
+
 ## Run it
 
 ```bash
@@ -9,7 +11,7 @@ npm install
 npm run dev
 ```
 
-`npm run build` checks the types and creates the production files.
+`npm run build` checks the types and creates the production files. Every push to `main` publishes the site on GitHub Pages.
 
 ## What it does
 

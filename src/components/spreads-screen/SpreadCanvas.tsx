@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 import { BookTextBox } from './BookTextBox';
 import { CARDS, SPREADS, type BookState, type TextBox } from './book';
+import { image } from './image';
 import { PICTURE, SPREAD, isOutside } from './layout';
 import { Thumbnail } from './Thumbnail';
 import { useBoxDrag } from './useBoxDrag';
@@ -85,7 +86,7 @@ export function SpreadCanvas({
                 {index === PICTURE.card && (
                   <img
                     className="picture"
-                    src="/images/picture.png"
+                    src={image('picture.png')}
                     alt="Milo tucks the bear into bed"
                     style={{ left: PICTURE.x, top: PICTURE.y, width: PICTURE.width, height: PICTURE.height }}
                   />

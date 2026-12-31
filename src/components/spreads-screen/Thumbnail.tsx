@@ -1,6 +1,7 @@
 import type { CardKind } from './book';
+import { image } from './image';
 
-const IMAGES = { title: '/images/title-thumb.svg', front: '/images/front-thumb.svg', spread: '/images/text-thumb.svg' };
+const IMAGES = { title: image('title-thumb.svg'), front: image('front-thumb.svg'), spread: image('text-thumb.svg') };
 
 export function Thumbnail({ kind }: { kind: CardKind }) {
   if (kind === 'missing') {
@@ -13,7 +14,7 @@ export function Thumbnail({ kind }: { kind: CardKind }) {
   if (kind === 'locked') {
     return (
       <span className="thumb locked">
-        <img src="/images/lock.svg" alt="" />
+        <img src={image('lock.svg')} alt="" />
         Unlocks after payment
       </span>
     );
