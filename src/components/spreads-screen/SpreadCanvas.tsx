@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { BookTextBox } from './BookTextBox';
 import { CARDS, SPREADS, type BookState, type TextBox } from './book';
 import { PICTURE, SPREAD, isOutside } from './layout';
@@ -38,7 +38,7 @@ export function SpreadCanvas({
   const bookRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(863);
   const [zoom, setZoom] = useState(1);
-  const [fontsReady, setFontsReady] = useState(false);
+  const [fontLoads, setFontLoads] = useState(0);
   const { boxes, startDrag, moveDrag, endDrag, cancelDrag } = useBoxDrag(state.boxes, onBoxesChange);
 
   const { card, numbers, selected } = state;
@@ -55,8 +55,11 @@ export function SpreadCanvas({
     return () => observer.disconnect();
   }, []);
 
-  useEffect(() => {
-    void document.fonts.ready.then(() => setFontsReady(true));
+  // The browser only loads a font when a text uses it, and the text can change height then.
+  useLayoutEffect(() => {
+    const checkAgain = () => setFontLoads((count) => count + 1);
+    document.fonts.addEventListener('loadingdone', checkAgain);
+    return () => document.fonts.removeEventListener('loadingdone', checkAgain);
   }, []);
 
   // Runs on every move, because the text height is only known after the browser draws it.
@@ -64,7 +67,7 @@ export function SpreadCanvas({
     const items = [...(bookRef.current?.querySelectorAll<HTMLElement>('.box') ?? [])];
     const next = items.filter(isOutside).map((item) => Number(item.dataset.id));
     onOutsideChange((previous) => (previous.join() === next.join() ? previous : next));
-  }, [boxes, fontsReady, onOutsideChange]);
+  }, [boxes, fontLoads, onOutsideChange]);
 
   const changeZoom = (step: number) => setZoom(Math.min(ZOOM.max, Math.max(ZOOM.min, zoom + step)));
 

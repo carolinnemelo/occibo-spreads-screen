@@ -1,11 +1,15 @@
-import type { CSSProperties } from 'react';
+import { LiveInput } from './controls';
 import { AddColorIcon, NoColorIcon } from './icons';
 import { BACKGROUNDS, MIXED } from './options';
 import type { EditTextToolbarProps } from './types';
 import { cx } from './utils';
 
 /** Opacity, background and shadow. These settings are always in the More menu. */
-export function TextEffects({ value, onChange }: Pick<EditTextToolbarProps, 'value' | 'onChange'>) {
+export function TextEffects({
+  value,
+  onChange,
+  onChangeEnd,
+}: Pick<EditTextToolbarProps, 'value' | 'onChange' | 'onChangeEnd'>) {
   const isCustomBackground =
     typeof value.background === 'string' && !BACKGROUNDS.some((option) => option.value === value.background);
 
@@ -16,13 +20,13 @@ export function TextEffects({ value, onChange }: Pick<EditTextToolbarProps, 'val
           Opacity
           <output>{value.opacity === undefined ? MIXED : `${value.opacity}%`}</output>
         </div>
-        <input
+        <LiveInput
           type="range"
           aria-label="Opacity"
           className="ett-slider"
           value={value.opacity ?? 100}
-          style={{ '--ett-fill': `${value.opacity ?? 100}%` } as CSSProperties}
-          onChange={(event) => onChange({ opacity: Number(event.target.value) })}
+          onLive={(opacity) => onChange({ opacity: Number(opacity) }, true)}
+          onEnd={onChangeEnd}
         />
       </section>
 
@@ -50,11 +54,12 @@ export function TextEffects({ value, onChange }: Pick<EditTextToolbarProps, 'val
             />
           ))}
           <label className={cx('ett-swatch ett-swatch--custom', isCustomBackground && 'is-selected')}>
-            <input
+            <LiveInput
               type="color"
               aria-label="Custom background color"
               value={value.background ?? '#ffffff'}
-              onChange={(event) => onChange({ background: event.target.value })}
+              onLive={(background) => onChange({ background }, true)}
+              onEnd={onChangeEnd}
             />
             <AddColorIcon />
           </label>

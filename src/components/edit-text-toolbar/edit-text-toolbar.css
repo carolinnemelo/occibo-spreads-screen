@@ -478,13 +478,13 @@
 .ett-slider::-webkit-slider-runnable-track {
   height: 3px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--ett-accent) var(--ett-fill), var(--ett-border) 0);
+  background: linear-gradient(to right, var(--ett-accent) calc(var(--ett-position) * 1%), var(--ett-border) 0);
 }
 
 .ett-slider::-moz-range-track {
   height: 3px;
   border-radius: 2px;
-  background: linear-gradient(to right, var(--ett-accent) var(--ett-fill), var(--ett-border) 0);
+  background: linear-gradient(to right, var(--ett-accent) calc(var(--ett-position) * 1%), var(--ett-border) 0);
 }
 
 .ett-slider::-webkit-slider-thumb {

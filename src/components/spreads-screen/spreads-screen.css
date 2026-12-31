@@ -1,5 +1,10 @@
 /* Sizes and colors from the Figma screen (1280 × 972). */
 
+/* The layout follows the space that the screen gets, not the window */
+.screen-container {
+  container-type: inline-size;
+}
+
 .screen {
   position: relative;
   width: 100%;

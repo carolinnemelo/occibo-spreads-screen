@@ -57,48 +57,55 @@ export function SpreadsScreen() {
     .join(' ');
 
   return (
-    <div className={className}>
-      <Header />
-      <Sidebar current={card} review={review} onOpen={openCard} onClose={() => setPanelOpen(false)} />
+    <div className="screen-container">
+      <div className={className}>
+        <Header />
+        <Sidebar current={card} review={review} onOpen={openCard} onClose={() => setPanelOpen(false)} />
 
-      <main>
-        <Heading title={CARDS[card].name} onOpenPanel={() => setPanelOpen(true)} />
-        <EditTextToolbar
-          {...editor.toolbar}
-          canAddText={CARDS[card].kind === 'spread'}
-          note="57 story pages · 68–76 recommended"
-        />
-        <SpreadCanvas
-          state={editor.state}
-          copying={copying}
-          outside={outside}
-          onOutsideChange={setOutside}
-          onSelect={focus}
-          onPress={editor.pressBox}
-          onBoxesChange={editor.saveBoxes}
-        />
-        <p className="disclaimer">AI can make mistakes. Check each illustration.</p>
-      </main>
+        <main>
+          <Heading title={CARDS[card].name} onOpenPanel={() => setPanelOpen(true)} />
+          <EditTextToolbar
+            {...editor.toolbar}
+            canAddText={CARDS[card].kind === 'spread'}
+            note="57 story pages · 68–76 recommended"
+          />
+          <SpreadCanvas
+            state={editor.state}
+            copying={copying}
+            outside={outside}
+            onOutsideChange={setOutside}
+            onSelect={focus}
+            onPress={editor.pressBox}
+            onBoxesChange={editor.saveBoxes}
+          />
+          <p className="disclaimer">AI can make mistakes. Check each illustration.</p>
+        </main>
 
-      <footer>
-        <span className="back">
-          <img src="/images/back.svg" alt="" />
-          Back to chapters
-        </span>
-        <button type="button" className="next" disabled={card === CARDS.length - 1} onClick={() => openCard(card + 1)}>
-          Next Spread
-          <img src="/images/next.svg" alt="" />
-        </button>
-      </footer>
+        <footer>
+          <span className="back">
+            <img src="/images/back.svg" alt="" />
+            Back to chapters
+          </span>
+          <button
+            type="button"
+            className="next"
+            disabled={card === CARDS.length - 1}
+            onClick={() => openCard(card + 1)}
+          >
+            Next Spread
+            <img src="/images/next.svg" alt="" />
+          </button>
+        </footer>
 
-      {editor.replacement && (
-        <ReplaceDialog
-          subject={editor.replacement.subject}
-          scope={editor.replacement.scope}
-          onCancel={editor.cancelReplacement}
-          onReplace={editor.confirmReplacement}
-        />
-      )}
+        {editor.replacement && (
+          <ReplaceDialog
+            subject={editor.replacement.subject}
+            scope={editor.replacement.scope}
+            onCancel={editor.cancelReplacement}
+            onReplace={editor.confirmReplacement}
+          />
+        )}
+      </div>
     </div>
   );
 }

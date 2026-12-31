@@ -1,4 +1,13 @@
-import type { ButtonHTMLAttributes, ComponentType, ReactNode } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ButtonHTMLAttributes,
+  type ComponentType,
+  type CSSProperties,
+  type InputHTMLAttributes,
+  type ReactNode,
+} from 'react';
 import { MinusIcon, PlusIcon, StepperMinusIcon, StepperPlusIcon } from './icons';
 import { MIXED_NUMBER, SIZE, type MenuOption } from './options';
 import { clamp, cx } from './utils';
@@ -38,6 +47,54 @@ export const Tooltip = ({ children }: { children: string }) => (
     {children}
   </span>
 );
+
+interface LiveInputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange'> {
+  value: string | number;
+  /** Runs many times while the person drags or picks. */
+  onLive: (value: string) => void;
+  /** Runs once, when the person is done. */
+  onEnd: () => void;
+}
+
+/** Slider or color input that separates the changes on the way from the end of the gesture. */
+export function LiveInput({ value, onLive, onEnd, ...props }: LiveInputProps) {
+  const ref = useRef<HTMLInputElement>(null);
+  /** Value on the way. It is shown even when the change still waits for a confirmation. */
+  const [draft, setDraft] = useState<string | null>(null);
+  const shown = draft ?? value;
+
+  const onEndRef = useRef(onEnd);
+  useEffect(() => {
+    onEndRef.current = onEnd;
+  });
+
+  // React's onChange runs on every step, so the end comes from the native event, or from closing the menu.
+  useEffect(() => {
+    const input = ref.current;
+    const end = () => {
+      setDraft(null);
+      onEndRef.current();
+    };
+    input?.addEventListener('change', end);
+    return () => {
+      input?.removeEventListener('change', end);
+      onEndRef.current();
+    };
+  }, []);
+
+  return (
+    <input
+      ref={ref}
+      {...props}
+      value={shown}
+      style={{ '--ett-position': shown } as CSSProperties}
+      onChange={(event) => {
+        setDraft(event.target.value);
+        onLive(event.target.value);
+      }}
+    />
+  );
+}
 
 interface SwitchListProps<Value extends string> {
   options: readonly MenuOption<Value>[];
@@ -96,7 +153,17 @@ interface SizeFieldProps {
 }
 
 export function SizeField({ value, disabled, onChange, onStep }: SizeFieldProps) {
+  const ref = useRef<HTMLInputElement>(null);
   const shown = String(value ?? MIXED_NUMBER);
+
+  // Saves the typed size before the click selects another text box.
+  useEffect(() => {
+    const saveFirst = (event: PointerEvent) => {
+      if (event.target !== ref.current && document.activeElement === ref.current) ref.current?.blur();
+    };
+    document.addEventListener('pointerdown', saveFirst, true);
+    return () => document.removeEventListener('pointerdown', saveFirst, true);
+  }, []);
 
   const commit = (input: HTMLInputElement) => {
     const typed = Number(input.value);
@@ -119,6 +186,7 @@ export function SizeField({ value, disabled, onChange, onStep }: SizeFieldProps)
       <input
         // Remounts when the size changes from outside, so typing stays free until commit.
         key={shown}
+        ref={ref}
         className="ett-size"
         aria-label="Font size"
         inputMode="decimal"

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import type {
   EditTextToolbarProps,
   PageNumbersState,
@@ -18,6 +18,13 @@ interface Replacement {
   patch: Partial<BookState>;
 }
 
+interface Timeline {
+  history: BookState[];
+  at: number;
+  /** Setting being dragged or picked now. Its next values replace the current step instead of adding one. */
+  live: string | null;
+}
+
 const SIDES: readonly PageSide[] = ['left', 'right'];
 const NO_NUMBERS: PageNumbersState = { left: false, right: false };
 
@@ -26,9 +33,11 @@ const isWrapped = (list: TextBox[]) => (list.length > 0 ? list.every((item) => i
 
 /** The book, its undo history and everything the toolbar can change in it. */
 export function useBookEditor() {
-  const [{ history, at }, setTimeline] = useState({ history: [START], at: 0 });
+  const [{ history, at, live }, setTimeline] = useState<Timeline>({ history: [START], at: 0, live: null });
   const [copied, setCopied] = useState<TextStyle | null>(null);
   const [replacement, setReplacement] = useState<Replacement | null>(null);
+  /** Replacement of a live change. It is only asked when the gesture ends. */
+  const liveReplacement = useRef<Replacement | null>(null);
 
   const state = history[at];
   const { boxes, numbers, selected, card } = state;
@@ -36,11 +45,12 @@ export function useBookEditor() {
   const others = boxes.filter((item) => item.id !== selected);
 
   /** Any edit also ends a pending style copy. Edits that change nothing do not create an undo step. */
-  const save = (patch: Partial<BookState>) => {
+  const save = (patch: Partial<BookState>, liveSetting: string | null = null) => {
     setCopied(null);
     const next = { ...state, ...patch };
     if (JSON.stringify(next) === JSON.stringify(state)) return;
-    setTimeline({ history: [...history.slice(0, at + 1), next], at: at + 1 });
+    const step = liveSetting !== null && liveSetting === live ? at : at + 1;
+    setTimeline({ history: [...history.slice(0, step), next], at: step, live: liveSetting });
   };
 
   const saveOrAsk = (ask: boolean, subject: string, patch: Partial<BookState>, scope: Scope = 'book') =>
@@ -48,13 +58,14 @@ export function useBookEditor() {
 
   const move = (step: number) => {
     setCopied(null);
-    setTimeline({ history, at: Math.min(history.length - 1, Math.max(0, at + step)) });
+    setTimeline({ history, at: Math.min(history.length - 1, Math.max(0, at + step)), live: null });
   };
 
   /** Selecting is not an edit, so it does not create an undo step. */
   const focus = useCallback((id: number | null, index?: number) => {
     setTimeline((timeline) => ({
       ...timeline,
+      live: null,
       history: timeline.history.map((entry, i) =>
         i === timeline.at ? { ...entry, selected: id, card: index ?? entry.card } : entry,
       ),
@@ -70,7 +81,7 @@ export function useBookEditor() {
   };
 
   /** Without a selection the change reaches every box. The + and - buttons keep the differences, so they never ask. */
-  const changeStyle = (change: StyleChange) => {
+  const changeStyle = (change: StyleChange, isLive = false) => {
     const patch = {
       boxes: boxes.map((item) =>
         !current || item.id === selected
@@ -82,7 +93,17 @@ export function useBookEditor() {
       current || typeof change === 'function'
         ? undefined
         : STYLE_KEYS.find((key) => key in change && !(key in sharedStyle(boxes)));
-    saveOrAsk(replaced !== undefined, replaced ? STYLE_NAMES[replaced] : '', patch);
+    if (!replaced) return save(patch, isLive ? Object.keys(change).join() : null);
+
+    const ask: Replacement = { subject: STYLE_NAMES[replaced], scope: 'book', patch };
+    if (isLive) liveReplacement.current = ask;
+    else setReplacement(ask);
+  };
+
+  const endChange = () => {
+    if (liveReplacement.current) setReplacement(liveReplacement.current);
+    liveReplacement.current = null;
+    setTimeline((timeline) => (timeline.live === null ? timeline : { ...timeline, live: null }));
   };
 
   const changeWrap = (on: boolean, target: WrapTarget) => {
@@ -166,6 +187,7 @@ export function useBookEditor() {
   const toolbar: EditTextToolbarProps = {
     value: current?.style ?? sharedStyle(boxes),
     onChange: changeStyle,
+    onChangeEnd: endChange,
     hasSelection: current !== undefined,
     wrapText: {
       box: current?.wrap ?? null,

@@ -1,5 +1,6 @@
 import { useState, type PointerEvent } from 'react';
 import type { TextBox } from './book';
+import { SPREAD } from './layout';
 
 interface Drag {
   id: number;
@@ -11,11 +12,24 @@ interface Drag {
   dy: number;
 }
 
+const MIN_WIDTH = 80;
+
+/** Part of a box that always stays on the spread, so it can be dragged back. */
+const REACHABLE = 40;
+
+const between = (min: number, value: number, max: number) => Math.min(max, Math.max(min, value));
+
 const dragged = (box: TextBox, drag: Drag | null): TextBox => {
   if (!drag || drag.id !== box.id) return box;
   const dx = Math.round(drag.dx);
-  if (drag.edge === null) return { ...box, x: box.x + dx, y: box.y + Math.round(drag.dy) };
-  const width = Math.max(80, box.width + (drag.edge === 'left' ? -dx : dx));
+  if (drag.edge === null) {
+    return {
+      ...box,
+      x: between(REACHABLE - box.width, box.x + dx, SPREAD.width - REACHABLE),
+      y: between(0, box.y + Math.round(drag.dy), SPREAD.height - REACHABLE),
+    };
+  }
+  const width = between(MIN_WIDTH, box.width + (drag.edge === 'left' ? -dx : dx), SPREAD.width);
   return { ...box, width, x: drag.edge === 'left' ? box.x + box.width - width : box.x };
 };
 

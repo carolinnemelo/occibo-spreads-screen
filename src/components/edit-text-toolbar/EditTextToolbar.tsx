@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Group, SizeField, Stepper, SwitchList, ToolButton, Tooltip } from './controls';
+import { Group, LiveInput, SizeField, Stepper, SwitchList, ToolButton, Tooltip } from './controls';
 import { Dropdown } from './Dropdown';
 import {
   AddTextIcon,
@@ -41,6 +41,7 @@ type MenuId = 'font' | 'align' | 'spacing' | 'style' | 'wrap' | 'pages' | 'more'
 export function EditTextToolbar({
   value,
   onChange,
+  onChangeEnd,
   hasSelection,
   wrapText,
   onWrapTextChange,
@@ -118,13 +119,14 @@ export function EditTextToolbar({
 
   const colorButton = (
     <label className="ett-button">
-      <input
+      <LiveInput
         type="color"
         aria-label="Text color"
         data-toolbar-item
         disabled={noText}
         value={value.color ?? '#000000'}
-        onChange={(event) => onChange({ color: event.target.value })}
+        onLive={(color) => onChange({ color }, true)}
+        onEnd={onChangeEnd}
       />
       <span className="ett-color-dot" style={value.color ? { background: value.color } : undefined} />
       <Tooltip>Text color</Tooltip>
@@ -448,7 +450,7 @@ export function EditTextToolbar({
             triggerClassName="ett-button--more"
             trigger={<MoreIcon />}
           >
-            {!noText && <TextEffects value={value} onChange={onChange} />}
+            {!noText && <TextEffects value={value} onChange={onChange} onChangeEnd={onChangeEnd} />}
             {hidden.map((id) => (
               <Fragment key={id}>{sections[id]}</Fragment>
             ))}

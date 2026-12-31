@@ -37,7 +37,10 @@ export type StyleChange = Partial<TextStyle> | ((style: TextStyle) => Partial<Te
 export interface EditTextToolbarProps {
   /** Style of the selected text box, or what all boxes have in common. A missing key means they differ. */
   value: Partial<TextStyle>;
-  onChange: (change: StyleChange) => void;
+  /** `live` is true while the person drags a slider or picks a color. Those changes are one single edit. */
+  onChange: (change: StyleChange, live?: boolean) => void;
+  /** The live changes ended. */
+  onChangeEnd: () => void;
   /** Without a selected text box, every change applies to the whole book. */
   hasSelection: boolean;
 
