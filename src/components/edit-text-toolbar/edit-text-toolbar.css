@@ -1,0 +1,575 @@
+/* Based on the Figma component "Edit Text Toolbar / Compact EC". */
+
+.ett {
+  --ett-ink: #101828;
+  --ett-value: #1d2028;
+  --ett-muted: #667085;
+  --ett-icon-muted: #757b88;
+  --ett-bar: #f8f8f8;
+  --ett-surface: #ffffff;
+  --ett-border: #e5e7eb;
+  --ett-border-open: #98a2b3;
+  --ett-divider: #f2f4f7;
+  --ett-hover: #ebebeb;
+  --ett-selected: #d9d9d9;
+  --ett-space: 4px;
+  --ett-accent: #e06b4f;
+
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--ett-space);
+  width: 100%;
+  height: 44px;
+  padding: 0 calc(var(--ett-space) - 1px);
+  border: 1px solid var(--ett-border);
+  border-radius: 8px;
+  background: var(--ett-bar);
+  color: var(--ett-ink);
+  color-scheme: light;
+  font: 500 13px/16px 'Plus Jakarta Sans', sans-serif;
+}
+
+.ett,
+.ett *,
+.ett *::before,
+.ett *::after {
+  box-sizing: border-box;
+}
+
+.ett :is(button, input) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.ett :is(button, label, input[type]) {
+  cursor: pointer;
+}
+
+.ett :is(button, input):disabled,
+.ett label:has(:disabled) {
+  cursor: default;
+}
+
+.ett button:disabled > :is(svg, span),
+.ett input:disabled,
+.ett label:has(:disabled) > :is(svg, span) {
+  opacity: 0.4;
+}
+
+.ett .ett-menu-item:is(:disabled, :has(:disabled)) {
+  color: var(--ett-muted);
+}
+
+.ett svg {
+  flex: none;
+}
+
+.ett :focus-visible,
+.ett label:has(input[type='color']:focus-visible) {
+  outline: 2px solid var(--ett-ink);
+  outline-offset: 1px;
+}
+
+/* Groups: the same space between buttons and on both sides of every separator */
+
+.ett-group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--ett-space);
+}
+
+.ett > .ett-group + .ett-group::before {
+  content: '';
+  width: 1px;
+  height: 28px;
+  background: var(--ett-border);
+}
+
+/* Delete and More stay on the right */
+.ett > .ett-group:nth-last-child(2) {
+  margin-left: auto;
+}
+
+/* Buttons */
+
+.ett .ett-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 24px;
+  height: 28px;
+  border-radius: 6px;
+}
+
+.ett .ett-button:hover:not(:disabled, :has(:disabled)) {
+  background: var(--ett-hover);
+}
+
+.ett .ett-button:is([aria-pressed='true'], [aria-expanded='true']):not(:disabled) {
+  background: var(--ett-selected);
+}
+
+.ett .ett-button--menu {
+  width: 36px;
+}
+
+/* Split button: two click areas that read as one control */
+
+.ett-dropdown--split {
+  display: flex;
+  border-radius: 6px;
+}
+
+.ett-dropdown--split:hover:not(:has(> :disabled)) {
+  background: var(--ett-hover);
+}
+
+/* On or open: the whole control gets a background, and the active part is darker */
+.ett-dropdown--split:has(> :is([aria-pressed='true'], [aria-expanded='true']):not(:disabled)) {
+  background: #e6e6e6;
+}
+
+.ett .ett-button--action {
+  width: 24px;
+  border-radius: 6px 0 0 6px;
+}
+
+.ett .ett-button--chevron {
+  width: 20px;
+  border-radius: 0 6px 6px 0;
+}
+
+.ett .ett-dropdown--split > .ett-button:hover:not(:disabled, [aria-pressed='true'], [aria-expanded='true']) {
+  background: #e2e2e2;
+}
+
+.ett .ett-button--text {
+  gap: 4px;
+  justify-content: flex-start;
+  width: 60px;
+  padding: 0 8px 0 6px;
+}
+
+.ett .ett-button--font,
+.ett .ett-button--font:hover:not(:disabled) {
+  gap: 4px;
+  width: 96px;
+  padding: 0 7px 0 9px;
+  border: 1px solid var(--ett-border);
+  background: var(--ett-surface);
+}
+
+.ett .ett-button--font[aria-expanded='true']:not(:disabled) {
+  background: var(--ett-surface);
+  border-color: var(--ett-border-open);
+}
+
+.ett-font-name {
+  flex: 1;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ett .ett-size {
+  width: 38px;
+  height: 28px;
+  border: 1px solid var(--ett-border);
+  border-radius: 6px;
+  background: var(--ett-surface);
+  color: var(--ett-value);
+  text-align: center;
+}
+
+.ett input[type='color'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.ett-color-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  /* Seen when the text boxes have different colors */
+  background: linear-gradient(to right, #fa994d, #d94d80 50%, #594dcc);
+}
+
+/* Line joined to the bar: says what the tools are editing. Menus open over it. */
+
+.ett-shell {
+  border-radius: 8px;
+  background: #ebebeb;
+}
+
+.ett-scope {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  margin: 0;
+  padding: 0 12px;
+  color: #101828;
+  font: 500 13px/16px 'Plus Jakarta Sans', sans-serif;
+}
+
+.ett-note {
+  margin-left: auto;
+}
+
+/* Tooltip */
+
+.ett-tooltip {
+  position: absolute;
+  bottom: calc(100% + 16px);
+  left: 50%;
+  z-index: 2;
+  display: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--ett-value);
+  color: #ffffff;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+.ett-button:hover:not(:disabled, [aria-expanded='true']) > .ett-tooltip,
+.ett-button:focus-visible:not([aria-expanded='true']) > .ett-tooltip,
+.ett-button:has(:focus-visible) > .ett-tooltip {
+  display: block;
+}
+
+/* Popovers */
+
+.ett-dropdown {
+  position: relative;
+}
+
+.ett-popover {
+  position: absolute;
+  top: 40px;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px;
+  border: 1px solid var(--ett-border);
+  border-radius: 8px;
+  background: var(--ett-surface);
+  box-shadow: 0 4px 12px rgb(43 41 38 / 10%);
+}
+
+.ett .ett-menu-item,
+.ett-title {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  margin: 0;
+  padding: 0 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
+
+.ett .ett-menu-item:hover:not(:disabled, :has(:disabled)) {
+  background: var(--ett-hover);
+}
+
+.ett .ett-menu-item[aria-checked='true'] {
+  background: var(--ett-selected);
+}
+
+/* Font */
+
+.ett-popover--font {
+  gap: 0;
+}
+
+.ett .ett-popover--font .ett-menu-item {
+  justify-content: space-between;
+  width: 152px;
+  height: 28px;
+  font-weight: 400;
+}
+
+/* Text style, wrap text and page numbers */
+
+.ett-popover--scope .ett-switch {
+  margin-left: auto;
+}
+
+/* Align */
+
+.ett-popover--align {
+  flex-direction: row;
+  box-shadow: 0 4px 12px rgb(15 23 41 / 10%);
+}
+
+.ett :is(.ett-popover--align, .ett-align) button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  color: var(--ett-icon-muted);
+}
+
+.ett :is(.ett-popover--align, .ett-align) button:hover {
+  background: var(--ett-hover);
+}
+
+.ett :is(.ett-popover--align, .ett-align) button[aria-checked='true'] {
+  background: var(--ett-selected);
+  color: var(--ett-ink);
+}
+
+/* Spacing */
+
+.ett-popover--spacing {
+  gap: 0;
+}
+
+.ett-popover--spacing .ett-title {
+  height: 28px;
+}
+
+.ett-spacing-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 32px;
+  padding: 2px 8px;
+}
+
+.ett-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 74px;
+  height: 28px;
+  border: 1px solid var(--ett-border);
+  border-radius: 6px;
+  color: var(--ett-value);
+}
+
+.ett .ett-stepper button {
+  position: relative;
+  width: 12px;
+  height: 12px;
+  color: var(--ett-muted);
+}
+
+/* Larger click area without moving anything */
+.ett-stepper button::after {
+  content: '';
+  position: absolute;
+  inset: -8px -4px -8px -10px;
+}
+
+.ett-stepper button:last-child::after {
+  inset: -8px -10px -8px -4px;
+}
+
+.ett-stepper svg {
+  display: block;
+}
+
+/* More */
+
+.ett-popover--more {
+  top: 42px;
+  gap: 0;
+  padding: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-radius: 10px;
+  box-shadow: 0 6px 16px rgb(43 41 38 / 10%);
+}
+
+.ett-popover--more::-webkit-scrollbar {
+  width: 4px;
+}
+
+.ett-popover--more::-webkit-scrollbar-thumb {
+  border-radius: 2px;
+  background: #d0d5dd;
+}
+
+.ett-popover--more > section {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--ett-divider);
+}
+
+/* Tools that did not fit in the bar, with their options open */
+
+.ett-popover--more > .ett-list {
+  gap: 2px;
+}
+
+.ett-list .ett-row {
+  margin: 0 0 4px;
+}
+
+.ett .ett-list .ett-menu-item {
+  margin: 0 -8px;
+}
+
+.ett-list .ett-menu-item .ett-switch {
+  margin: 0 0 0 auto;
+}
+
+.ett-list .ett-menu-item,
+.ett-list .ett-row {
+  padding-right: 0;
+}
+
+.ett .ett-list .ett-menu-item:has(.ett-switch) {
+  padding-right: 8px;
+}
+
+.ett-list .ett-spacing-row {
+  padding: 2px 0;
+}
+
+.ett-inline {
+  display: flex;
+  gap: 4px;
+}
+
+.ett-popover--more .ett-tooltip {
+  display: none !important;
+}
+
+.ett-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ett-row > output {
+  color: var(--ett-muted);
+  font-weight: 400;
+}
+
+.ett .ett-slider {
+  width: 100%;
+  height: 16px;
+  appearance: none;
+}
+
+.ett-slider::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--ett-accent) var(--ett-fill), var(--ett-border) 0);
+}
+
+.ett-slider::-moz-range-track {
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--ett-accent) var(--ett-fill), var(--ett-border) 0);
+}
+
+.ett-slider::-webkit-slider-thumb {
+  width: 16px;
+  height: 16px;
+  margin-top: -6.5px;
+  border: 2px solid var(--ett-accent);
+  border-radius: 50%;
+  background: var(--ett-surface);
+  appearance: none;
+}
+
+.ett-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--ett-accent);
+  border-radius: 50%;
+  background: var(--ett-surface);
+}
+
+.ett-swatches {
+  display: grid;
+  grid-template-columns: repeat(8, 24px);
+  gap: 8px 6px;
+}
+
+.ett .ett-swatch {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid var(--ett-border);
+  border-radius: 6px;
+  color: var(--ett-muted);
+}
+
+.ett .ett-swatch:is([aria-pressed='true'], .is-selected) {
+  border: 2px solid var(--ett-accent);
+}
+
+.ett .ett-swatch--custom {
+  background: linear-gradient(to right, #fa994d, #d94d80 50%, #594dcc) border-box;
+  color: #ffffff;
+}
+
+.ett .ett-switch {
+  position: relative;
+  width: 36px;
+  height: 20px;
+  border-radius: 10px;
+  background: #c9cdd4;
+  appearance: none;
+}
+
+.ett-switch::before {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ett-surface);
+}
+
+.ett .ett-switch:checked {
+  background: var(--ett-accent);
+}
+
+.ett-switch:checked::before {
+  left: 18px;
+}
+
+.ett .ett-switch--small {
+  flex: none;
+  width: 28px;
+  height: 16px;
+}
+
+.ett-switch--small::before {
+  width: 12px;
+  height: 12px;
+}
+
+.ett-switch--small:checked::before {
+  left: 14px;
+}

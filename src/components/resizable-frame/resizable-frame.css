@@ -1,0 +1,60 @@
+/* Frame that can be resized, to see the screen at any width */
+
+.frame {
+  position: relative;
+  margin: 0 auto;
+  background: #ffffff;
+  box-shadow: 0 0 0 1px #e5e7eb;
+  container-type: inline-size;
+}
+
+.resizing {
+  cursor: ew-resize;
+  user-select: none;
+}
+
+.handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  z-index: 6;
+  width: 12px;
+  outline: none;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.grip {
+  position: sticky;
+  top: calc(50vh - 32px);
+  display: block;
+  width: 6px;
+  height: 64px;
+  margin: 0 auto;
+  border-radius: 3px;
+  background: #98a2b3;
+}
+
+.handle:is(:hover, :focus-visible) .grip,
+.resizing .grip {
+  background: #101828;
+}
+
+.frame-width {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  z-index: 7;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: #1d2028;
+  color: #ffffff;
+  font: 500 13px/20px 'Plus Jakarta Sans', sans-serif;
+  transform: translateX(-50%);
+}
+
+@media (max-width: 599px) {
+  .handle {
+    display: none;
+  }
+}

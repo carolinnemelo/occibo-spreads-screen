@@ -1,0 +1,64 @@
+.ett-dialog {
+  box-sizing: border-box;
+  width: 380px;
+  padding: 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgb(43 41 38 / 10%);
+  color: #101828;
+  font: 500 13px/20px 'Plus Jakarta Sans', sans-serif;
+}
+
+.ett-dialog::backdrop {
+  background: rgb(16 24 40 / 30%);
+}
+
+.ett-dialog h2 {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 24px;
+}
+
+.ett-dialog p {
+  margin: 0 0 24px;
+  color: #667085;
+  font-weight: 400;
+}
+
+.ett-dialog div {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.ett-dialog button {
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #ffffff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.ett-dialog button:hover {
+  background: #ebebeb;
+}
+
+.ett-dialog button:focus-visible {
+  outline: 2px solid #101828;
+  outline-offset: 2px;
+}
+
+.ett-dialog .ett-dialog-primary {
+  border-color: #101828;
+  background: #101828;
+  color: #ffffff;
+}
+
+.ett-dialog .ett-dialog-primary:hover {
+  background: #2f3640;
+}
